@@ -20,7 +20,7 @@ button{display:block;width:100%;height:56px;border:0;border-radius:99px;backgrou
 <main id="wait"><p id="w">Opening</p><button id="again" hidden>Try again</button></main>
 <script>
 (async function () {
-  var $ = function (i) { return document.getElementById(i); }, show = function (i) { ['lock', 'put', 'wait'].forEach(function (x) { $(x).hidden = x !== i; }); }, LIST = 'bb336c87a5d25d194487b93801764712', SALT = '1e56072d6668802423281c796db40486', alone = navigator.standalone || matchMedia('(display-mode:standalone)').matches, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var $ = function (i) { return document.getElementById(i); }, show = function (i) { ['lock', 'put', 'wait'].forEach(function (x) { $(x).hidden = x !== i; }); }, LIST = '69badcb7c2079e890b4cb717468ed7aa', SALT = '1e56072d6668802423281c796db40486', alone = navigator.standalone || matchMedia('(display-mode:standalone)').matches, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   var hex = function (s) { return new Uint8Array(s.match(/../g).map(function (x) { return parseInt(x, 16); })); };
   function db() { return new Promise(function (ok, no) { var r = indexedDB.open('anat', 1); r.onupgradeneeded = function () { r.result.createObjectStore('k'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }
   async function get(n) { var d = await db(); return new Promise(function (ok, no) { var q = d.transaction('k').objectStore('k').get(n); q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; }); }
