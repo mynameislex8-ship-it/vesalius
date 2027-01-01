@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Vesalius</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="favicon.png" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vesalius"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf7ef"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151412">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+@font-face{font-family:T;src:url(title.woff2)}@font-face{font-family:X;font-weight:300 600;src:url(text.woff2)}
+*{box-sizing:border-box}html{height:100%;-webkit-text-size-adjust:100%}body{margin:0;min-height:100%;background:#faf7ef;color:#1f1c18;font:400 17px/1.5 X,system-ui,sans-serif;display:grid;place-items:center;padding:max(28px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:400px}img{width:84px;height:84px;border-radius:20px;display:block;margin:0 0 26px;box-shadow:0 0 0 1px rgba(40,30,20,.12)}h1{font:400 42px/1.05 T,Georgia,serif;margin:0 0 10px;letter-spacing:-.01em}p{margin:0 0 20px;color:#5d564c;text-wrap:pretty}
+label{display:block;font-weight:500;margin:0 0 8px}input{width:100%;height:56px;border:1.5px solid #b9afa0;border-radius:16px;background:#fffdf8;color:inherit;font:inherit;font-size:18px;padding:0 16px}input:focus{outline:2px solid #1f1c18;outline-offset:2px}
+button{display:block;width:100%;height:56px;border:0;border-radius:99px;background:#dccbff;color:#1b1430;font:inherit;font-weight:500;margin:14px 0 0;cursor:pointer}button.q{background:none;text-decoration:underline;text-underline-offset:4px;color:inherit}button[disabled]{opacity:.6}button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#m{min-height:26px;margin:12px 0 0;color:#a3261c}ol{margin:0 0 22px;padding:0;list-style:none;counter-reset:a}li{counter-increment:a;display:flex;gap:14px;padding:13px 0;border-top:1px solid #ded5c5}li::before{content:counter(a);flex:none;width:28px;height:28px;border-radius:50%;background:#dccbff;color:#1b1430;text-align:center;line-height:28px;font-weight:500}svg{width:20px;height:20px;vertical-align:-4px}[hidden]{display:none!important}
+@media(prefers-color-scheme:dark){body{background:#151412;color:#f3ede1}p{color:#b8afa1}input{background:#211f1d;border-color:#6d655a}input:focus{outline-color:#f3ede1}li{border-color:#3a3631}#m{color:#ff9d92}img{box-shadow:0 0 0 1px rgba(255,255,255,.14)}}
+</style></head><body>
+<main id="lock" hidden><img src="apple-touch-icon.png" alt=""><h1>Vesalius</h1><p>Type your passcode once. This device then remembers it.</p>
+<form id="f"><input type="text" name="username" value="anatomy" autocomplete="username" hidden><label for="p">Passcode</label><input id="p" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required placeholder="four words"><button id="b">Open</button><div id="m" role="alert"></div></form></main>
+<main id="put" hidden><img src="apple-touch-icon.png" alt=""><h1>Put it on your Home Screen</h1><ol><li><span>Tap Share <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M6 11H5v10h14V11h-1"/></svg> in Safari</span></li><li><span>Choose “Add to Home Screen”</span></li><li><span>Open Vesalius from there</span></li></ol><button id="here" class="q">Use it in Safari</button></main>
+<main id="wait"><p id="w">Opening</p><button id="again" hidden>Try again</button></main>
+<script>
+(async function () {
+  var $ = function (i) { return document.getElementById(i); }, show = function (i) { ['lock', 'put', 'wait'].forEach(function (x) { $(x).hidden = x !== i; }); }, LIST = '158acb8c1fee97aa00017188c60f0171', SALT = '1e56072d6668802423281c796db40486', alone = navigator.standalone || matchMedia('(display-mode:standalone)').matches, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  var hex = function (s) { return new Uint8Array(s.match(/../g).map(function (x) { return parseInt(x, 16); })); };
+  function db() { return new Promise(function (ok, no) { var r = indexedDB.open('anat', 1); r.onupgradeneeded = function () { r.result.createObjectStore('k'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }
+  async function get(n) { var d = await db(); return new Promise(function (ok, no) { var q = d.transaction('k').objectStore('k').get(n); q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; }); }
+  async function put(n, v) { var d = await db(); return new Promise(function (ok, no) { var t = d.transaction('k', 'readwrite'); t.objectStore('k').put(v, n); t.oncomplete = function () { ok(); }; t.onerror = function () { no(t.error); }; }); }
+  function stuck(t) { show('wait'); $('w').textContent = t; $('again').hidden = false; }
+  $('again').onclick = function () { location.reload(); };
+  if (!('serviceWorker' in navigator) || !window.indexedDB || !crypto.subtle) return stuck('This window can not keep the app. Open the page in a normal Safari or Chrome window, not a private one.');
+  async function sw() { var r = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise(function (ok) { navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true }); setTimeout(ok, 4000); }); return r; }
+  async function tell() { var r = await navigator.serviceWorker.ready; await new Promise(function (ok) { var c = new MessageChannel(); c.port1.onmessage = ok; setTimeout(ok, 2000); r.active.postMessage({ key: 1 }, [c.port2]); }); }
+  async function go() { show('wait'); $('w').textContent = 'Opening'; var n = 0; try { n = +sessionStorage.getItem('an-try') || 0; sessionStorage.setItem('an-try', n + 1); } catch (e) {} if (n > 2) { sessionStorage.removeItem('an-try'); return stuck('The app could not be opened. Check the internet and try again.'); } try { await sw(); await tell(); } catch (e) { return stuck('The app could not be opened. Check the internet and try again.'); } location.replace(location.pathname + (/^#open=/.test(location.hash) ? '' : location.hash)); if (location.hash) setTimeout(function () { location.reload(); }, 60); }
+  async function unlock(w) { w = w.trim().toLowerCase().split(/[^a-z]+/).filter(Boolean).join(' '); var b = await crypto.subtle.importKey('raw', new TextEncoder().encode(w), 'PBKDF2', false, ['deriveKey']), k = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: hex(SALT), iterations: 600000 }, b, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    var r = await fetch('x/' + LIST, { cache: 'no-cache' }); if (!r.ok) throw new Error('net'); var a = await r.arrayBuffer(); try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(a, 0, 12) }, k, new Uint8Array(a, 12)); } catch (e) { throw new Error('word'); } await put('key', k); await put('word', w); }
+  /* a link from another device carries the passcode behind the #, which is never sent to a server */
+  var h = /^#open=([a-z-]+)(?:&s=(.+))?$/.exec(location.hash);
+  try { if (h) { await unlock(h[1]); if (h[2]) await put('sync', JSON.parse(decodeURIComponent(h[2]))); if (ios && !alone) { show('put'); sw().then(tell).catch(function () {}); $('here').onclick = go; return; } return go(); } if (await get('key')) return go(); } catch (e) { if (h && e.message === 'net') return stuck('No internet. Try again when you are online.'); }
+  show('lock'); sw().catch(function () {});
+  $('f').onsubmit = async function (e) { e.preventDefault(); var b = $('b'); b.disabled = true; b.textContent = 'Checking'; $('m').textContent = ''; try { await unlock($('p').value); go(); } catch (x) { $('m').textContent = x.message === 'word' ? 'That is not the passcode. Check the four words.' : 'No connection. Check the internet and try again.'; b.disabled = false; b.textContent = 'Open'; } };
+})();
+</script></body></html>
