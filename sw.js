@@ -1,5 +1,5 @@
 /* everything in this app is stored locked. This file unlocks it on the device, with the key that was made from the passcode, and keeps it for use without internet */
-const L = '69badcb7c2079e890b4cb717468ed7aa', V = 'a4531e79f8', SHELL = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.png', 'title.woff2', 'text.woff2'];
+const L = '6e800db7faefe0400a7520586b4bd5f2', V = '12a8c5b183', SHELL = ['index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.png', 'title.woff2', 'text.woff2'];
 const C = 'anat-files', O = 'anat-own', H = 'anat-shell-' + V, BASE = new URL('./', self.location).pathname, TD = new TextDecoder();
 const db = () => new Promise((ok, no) => { const r = indexedDB.open('anat', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const kv = async (n) => { const d = await db(); try { return await new Promise((ok, no) => { const q = d.transaction('k').objectStore('k').get(n); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); } finally { d.close(); } };
