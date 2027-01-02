@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8"><title>Vesalius</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html{height:100%}body{margin:0;min-height:100%;display:grid;place-items:center;background:#faf7ef;color:#17150f;font:400 18px/1.5 system-ui,sans-serif;padding:24px;box-sizing:border-box}main{max-width:340px;text-align:center}p{margin:0 0 18px}a{color:inherit;display:inline-block;padding:12px 26px;border-radius:99px;background:#dccbff;text-decoration:none;color:#17150f}[hidden]{display:none}@media(prefers-color-scheme:dark){body{background:#151412;color:#f7f5f0}}</style></head>
+<body><main><p id="t">Abrindo o fichário</p><a id="a" href="../?binder" hidden>Abrir agora</a></main>
+<script>
+/* this address is never answered from the copy on the device. It brings the newest version first, then opens the test look */
+(async function () {
+  var t = document.getElementById('t'), a = document.getElementById('a'), wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  try { sessionStorage.setItem('nb', '1'); sessionStorage.removeItem('an-try'); } catch (e) {}
+  var go = function () { location.replace('../?binder'); };
+  try {
+    await Promise.all(['../index.html', '../', '../sw.js'].map(function (u) { return fetch(u + (u === '../' ? '' : '?x=' + Date.now()), { cache: 'reload' }).catch(function () {}); }));
+    var R = navigator.serviceWorker && await navigator.serviceWorker.getRegistration('../');
+    if (R) {
+      try { await R.update(); } catch (e) {}
+      var n = R.installing || R.waiting;
+      if (n) { t.textContent = 'Baixando a versão nova'; for (var i = 0; i < 360 && n.state !== 'activated' && n.state !== 'redundant'; i++) await wait(250);
+        if (n.state !== 'activated') { t.textContent = 'Não consegui baixar a versão nova. Veja a internet e recarregue a página.'; a.hidden = false; return; } }
+    }
+  } catch (e) {}
+  go();
+})();
+</script></body></html>
